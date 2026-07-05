@@ -1,19 +1,29 @@
 const CACHE_NAME = 'financas-pro-v1';
 const urlsToCache = [
     '/',
-    '/index.html',
+    '/index.html',  // ← MUDOU de APP.HTML para index.html
     'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
     'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js',
     'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js',
     'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'
 ];
 
+// O resto do código permanece igual
 self.addEventListener('install', event => {
     event.waitUntil(
         caches.open(CACHE_NAME)
             .then(cache => {
                 console.log('📦 Cache aberto');
-                return cache.addAll(urlsToCache);
+                // Tenta cachear cada arquivo individualmente
+                return Promise.all(
+                    urlsToCache.map(url => {
+                        return cache.add(url).catch(err => {
+                            console.warn('⚠️ Falha ao cachear:', url, err);
+                            // Continua mesmo se um arquivo falhar
+                            return Promise.resolve();
+                        });
+                    })
+                );
             })
             .then(() => {
                 console.log('✅ Service Worker instalado!');
@@ -25,6 +35,7 @@ self.addEventListener('install', event => {
     self.skipWaiting();
 });
 
+// O resto do código permanece igual...
 self.addEventListener('activate', event => {
     event.waitUntil(
         caches.keys().then(cacheNames => {
@@ -60,7 +71,8 @@ self.addEventListener('fetch', event => {
                         const responseToCache = response.clone();
                         caches.open(CACHE_NAME)
                             .then(cache => {
-                                if (!event.request.url.includes('supabase.co')) {
+                                if (!event.request.url.includes('supabase.co') && 
+                                    !event.request.url.includes('github')) {
                                     cache.put(event.request, responseToCache);
                                 }
                             });
@@ -78,3 +90,14 @@ self.addEventListener('fetch', event => {
             })
     );
 });
+
+// Sincronização em segundo plano
+self.addEventListener('sync', event => {
+    if (event.tag === 'sync-transactions') {
+        event.waitUntil(syncTransactions());
+    }
+});
+
+async function syncTransactions() {
+    console.log('🔄 Sincronizando transações...');
+}
