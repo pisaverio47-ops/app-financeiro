@@ -1,0 +1,3599 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finanças Pro - Gestão Financeira</title>
+    
+    <!-- PWA Manifest -->
+<link rel="manifest" href="/manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finanças Pro">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#6C63FF">
+
+<!-- Favicon para PWA -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
+    
+    <!-- Bibliotecas CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        /* ========== CSS COMPLETO ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #6C63FF;
+            --primary-dark: #5A52D5;
+            --primary-light: #8B83FF;
+            --primary-gradient: linear-gradient(135deg, #6C63FF 0%, #9B93FF 100%);
+            --success: #00D4A0;
+            --danger: #FF6B6B;
+            --warning: #FFB84D;
+            --bg: #F5F5FA;
+            --card-bg: #FFFFFF;
+            --text: #2D2D3A;
+            --text-light: #6B6B7B;
+            --shadow: 0 8px 30px rgba(108, 99, 255, 0.12);
+            --shadow-hover: 0 12px 40px rgba(108, 99, 255, 0.2);
+            --radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --sidebar-width: 250px;
+        }
+
+        /* TEMA ESCURO */
+        .dark-theme {
+            --bg: #1A1A2E;
+            --card-bg: #24243A;
+            --text: #E8E8F0;
+            --text-light: #A8A8B8;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            transition: var(--transition);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ========== SIDEBAR ========== */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--card-bg);
+            padding: 30px 20px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            box-shadow: 2px 0 20px rgba(0,0,0,0.05);
+            transition: var(--transition);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 40px;
+            padding: 10px;
+        }
+
+        .sidebar-brand i {
+            font-size: 32px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .sidebar-item:hover {
+            background: rgba(108, 99, 255, 0.08);
+            color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .sidebar-item.active {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);
+        }
+
+        .sidebar-item i {
+            width: 24px;
+            font-size: 18px;
+        }
+
+        .sidebar-item .badge {
+            margin-left: auto;
+            background: var(--danger);
+            color: white;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid rgba(108, 99, 255, 0.1);
+        }
+
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--bg);
+        }
+
+        .theme-toggle:hover {
+            background: rgba(108, 99, 255, 0.08);
+        }
+
+        /* ========== MAIN CONTENT ========== */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 30px 40px;
+            transition: var(--transition);
+        }
+        
+        <!-- ========== PAGE ORCAMENTOS ========== -->
+<div id="page-orcamentos" style="display:none;">
+    <div class="section-header">
+        <h2><i class="fas fa-coins" style="color:var(--primary)"></i> Orçamentos por Categoria</h2>
+        <button class="btn-primary" onclick="openOrcamentoModal()">
+            <i class="fas fa-plus"></i> Definir Orçamento
+        </button>
+    </div>
+    
+    <div id="orcamentos-list" class="cards-grid">
+        <div class="loading"><i class="fas fa-spinner"></i> Carregando...</div>
+    </div>
+</div>
+
+        /* ========== HEADER ========== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(108, 99, 255, 0.1);
+        }
+
+        .header-left h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-left p {
+            color: var(--text-light);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-right .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            background: var(--card-bg);
+            border-radius: 50px;
+            box-shadow: var(--shadow);
+        }
+
+        .header-right .user-info i {
+            font-size: 20px;
+            color: var(--primary);
+        }
+
+        .btn-logout {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            background: var(--danger);
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .btn-logout:hover {
+            transform: scale(1.05);
+            opacity: 0.9;
+        }
+
+        /* ========== CARDS ========== */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .card-total::before {
+            background: var(--primary-gradient);
+        }
+        .card-receitas::before {
+            background: var(--success);
+        }
+        .card-despesas::before {
+            background: var(--danger);
+        }
+        .card-saldo::before {
+            background: linear-gradient(90deg, var(--success), var(--primary));
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .card-header span {
+            color: var(--text-light);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .card-header i {
+            font-size: 24px;
+            opacity: 0.7;
+        }
+
+        .card-total i { color: var(--primary); }
+        .card-receitas i { color: var(--success); }
+        .card-despesas i { color: var(--danger); }
+        .card-saldo i { color: var(--primary); }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .card-value.positive { color: var(--success); }
+        .card-value.negative { color: var(--danger); }
+
+        .card-sub {
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        /* ========== CHARTS ========== */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .chart-container h3 {
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 250px;
+        }
+
+        /* ========== TABLES / TRANSACTIONS ========== */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .section-header h2 {
+            font-size: 22px;
+        }
+
+        .section-header .btn-primary {
+            padding: 12px 24px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-header .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px rgba(108, 99, 255, 0.3);
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .filters select, .filters input {
+            padding: 10px 16px;
+            border: 2px solid rgba(108, 99, 255, 0.15);
+            border-radius: 10px;
+            background: var(--card-bg);
+            color: var(--text);
+            font-size: 14px;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .filters select:focus, .filters input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
+        }
+
+        .transactions-table {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .transactions-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .transactions-table th {
+            background: rgba(108, 99, 255, 0.05);
+            padding: 16px 20px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .transactions-table td {
+            padding: 14px 20px;
+            border-bottom: 1px solid rgba(108, 99, 255, 0.05);
+        }
+
+        .transactions-table tr:hover {
+            background: rgba(108, 99, 255, 0.03);
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-pago { background: rgba(0, 212, 160, 0.15); color: #00D4A0; }
+        .status-pendente { background: rgba(255, 184, 77, 0.15); color: #FFB84D; }
+        .status-agendado { background: rgba(108, 99, 255, 0.15); color: #6C63FF; }
+
+        .valor-receita { color: var(--success); font-weight: 600; }
+        .valor-despesa { color: var(--danger); font-weight: 600; }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btns button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 14px;
+        }
+
+        .btn-edit {
+            background: rgba(108, 99, 255, 0.1);
+            color: var(--primary);
+        }
+
+        .btn-edit:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-delete {
+            background: rgba(255, 107, 107, 0.1);
+            color: var(--danger);
+        }
+
+        .btn-delete:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* ========== MODAL ========== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-header h2 {
+            font-size: 24px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            transform: rotate(90deg);
+            color: var(--danger);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid rgba(108, 99, 255, 0.15);
+            border-radius: 10px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-submit:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 20px rgba(108, 99, 255, 0.3);
+        }
+
+        /* ========== AGENDAMENTOS ========== */
+        .agendamentos-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .agendamento-item {
+            background: var(--card-bg);
+            padding: 16px 20px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid var(--primary);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .agendamento-item:hover {
+            transform: translateX(5px);
+        }
+
+        .agendamento-item .info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .agendamento-item .info .title {
+            font-weight: 600;
+        }
+
+        .agendamento-item .info .date {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        .agendamento-item .valor {
+            font-weight: 700;
+        }
+
+        /* ========== NOTIFICATIONS ========== */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideInRight 0.4s ease;
+            max-width: 400px;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification i {
+            font-size: 24px;
+        }
+
+        .notification.success i { color: var(--success); }
+        .notification.error i { color: var(--danger); }
+
+        .notification .close-notif {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 1024px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .header-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .transactions-table {
+                overflow-x: auto;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: var(--primary-gradient);
+                color: white;
+                border: none;
+                width: 56px;
+                height: 56px;
+                border-radius: 50%;
+                font-size: 24px;
+                box-shadow: 0 4px 20px rgba(108, 99, 255, 0.3);
+                cursor: pointer;
+                z-index: 999;
+                transition: var(--transition);
+            }
+
+            .mobile-menu-btn:hover {
+                transform: scale(1.1);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+
+            .filters select, .filters input {
+                width: 100%;
+            }
+        }
+
+        .mobile-menu-btn {
+            display: none;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-light);
+        }
+
+        .loading i {
+            font-size: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-light);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        /* Melhorias de responsividade */
+@media (max-width: 1024px) {
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .cards-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+    
+    .card-value {
+        font-size: 20px !important;
+    }
+    
+    .modal {
+        padding: 20px;
+        margin: 10px;
+        max-width: 100%;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .cards-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .sidebar {
+        width: 100%;
+        max-width: 300px;
+    }
+    
+    .header-left h1 {
+        font-size: 22px;
+    }
+    
+    .transactions-table {
+        font-size: 12px;
+    }
+    
+    .transactions-table td,
+    .transactions-table th {
+        padding: 8px 10px;
+    }
+    
+    .action-btns button {
+        padding: 4px 8px;
+        font-size: 12px;
+    }
+}
+    </style>
+</head>
+<body>
+    <!-- ========== SIDEBAR ========== -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <i class="fas fa-wallet"></i>
+            <span>Finanças Pro</span>
+        </div>
+        
+        <div class="sidebar-menu">
+    <a href="#" class="sidebar-item active" data-page="dashboard">
+        <i class="fas fa-chart-pie"></i> Dashboard
+    </a>
+    <a href="#" class="sidebar-item" data-page="transactions">
+        <i class="fas fa-list-ul"></i> Transações
+    </a>
+    <a href="#" class="sidebar-item" data-page="agendamentos">
+        <i class="fas fa-calendar-alt"></i> Agendamentos
+        <span class="badge" id="agendamentos-badge">0</span>
+    </a>
+    <a href="#" class="sidebar-item" data-page="orcamentos">
+        <i class="fas fa-coins"></i> Orçamentos
+    </a>
+    <a href="#" class="sidebar-item" data-page="metas">
+        <i class="fas fa-bullseye"></i> Metas
+    </a>
+    <a href="#" class="sidebar-item" data-page="relatorios">
+        <i class="fas fa-file-alt"></i> Relatórios
+    </a>
+</div>
+
+<a href="#" class="sidebar-item" data-page="contas">
+    <i class="fas fa-university"></i> Contas
+</a>
+
+        <div class="sidebar-footer">
+            <div class="theme-toggle" onclick="toggleTheme()">
+                <i class="fas fa-moon" id="theme-icon"></i>
+                <span id="theme-text">Tema Escuro</span>
+            </div>
+            <button class="btn-logout" style="margin-top:15px; width:100%;" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Sair
+            </button>
+        </div>
+    </nav>
+
+    <!-- ========== MOBILE MENU BUTTON ========== -->
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <div class="main-content" id="mainContent">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="header-left">
+                <h1 id="page-title">Dashboard</h1>
+                <p id="page-subtitle">Visão geral das suas finanças</p>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="user-email">Usuário</span>
+                </div>
+            </div>
+        </header>
+
+<!-- ========== PAGE METAS ========== -->
+<div id="page-metas" style="display:none;">
+    <div class="section-header">
+        <h2><i class="fas fa-bullseye" style="color:var(--primary)"></i> Metas Financeiras</h2>
+        <button class="btn-primary" onclick="openMetaModal()">
+            <i class="fas fa-plus"></i> Nova Meta
+        </button>
+    </div>
+    <div id="metas-list" class="cards-grid">
+        <div class="loading"><i class="fas fa-spinner"></i> Carregando...</div>
+    </div>
+</div>
+
+        <!-- ========== PAGES ========== -->
+        <div id="page-dashboard">
+            <!-- Cards -->
+            <div class="cards-grid">
+                <div class="card card-total">
+                    <div class="card-header">
+                        <span>Saldo Total</span>
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <div class="card-value" id="total-balance">R$ 0,00</div>
+                    <div class="card-sub">Atualizado agora</div>
+                </div>
+                <div class="card card-receitas">
+                    <div class="card-header">
+                        <span>Receitas do Mês</span>
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                    <div class="card-value positive" id="month-receitas">R$ 0,00</div>
+                    <div class="card-sub" id="month-receitas-sub">+0% vs mês anterior</div>
+                </div>
+                <div class="card card-despesas">
+                    <div class="card-header">
+                        <span>Despesas do Mês</span>
+                        <i class="fas fa-arrow-down"></i>
+                    </div>
+                    <div class="card-value negative" id="month-despesas">R$ 0,00</div>
+                    <div class="card-sub" id="month-despesas-sub">+0% vs mês anterior</div>
+                </div>
+                <div class="card card-saldo">
+                    <div class="card-header">
+                        <span>Saldo do Mês</span>
+                        <i class="fas fa-scale-balanced"></i>
+                    </div>
+                    <div class="card-value" id="month-saldo">R$ 0,00</div>
+                    <div class="card-sub" id="month-saldo-sub">Mês atual</div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3><i class="fas fa-chart-bar" style="color:var(--primary)"></i> Evolução Mensal</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="chartEvolucao"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <h3><i class="fas fa-chart-pie" style="color:var(--primary)"></i> Categorias de Gastos</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="chartCategorias"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Últimas Transações -->
+            <div class="section-header">
+                <h2>Últimas Transações</h2>
+                <button class="btn-primary" onclick="openModal()">
+                    <i class="fas fa-plus"></i> Nova Transação
+                </button>
+            </div>
+            <div id="ultimas-transacoes">
+                <div class="loading"><i class="fas fa-spinner"></i> Carregando...</div>
+            </div>
+        </div>
+
+        <!-- ========== PAGE TRANSACTIONS ========== -->
+        <div id="page-transactions" style="display:none;">
+            <div class="section-header">
+                <h2>Todas as Transações</h2>
+                <button class="btn-primary" onclick="openModal()">
+                    <i class="fas fa-plus"></i> Nova Transação
+                </button>
+            </div>
+
+            <div class="filters">
+                <select id="filter-tipo" onchange="loadTransactions()">
+                    <option value="">Todos os tipos</option>
+                    <option value="Receita">Receitas</option>
+                    <option value="Despesa">Despesas</option>
+                </select>
+                <select id="filter-categoria" onchange="loadTransactions()">
+                    <option value="">Todas categorias</option>
+                    <option value="Alimentação">Alimentação</option>
+                    <option value="Transporte">Transporte</option>
+                    <option value="Moradia">Moradia</option>
+                    <option value="Lazer">Lazer</option>
+                    <option value="Saúde">Saúde</option>
+                    <option value="Educação">Educação</option>
+                    <option value="Salário">Salário</option>
+                    <option value="Investimentos">Investimentos</option>
+                    <option value="Outros">Outros</option>
+                </select>
+                <select id="filter-status" onchange="loadTransactions()">
+                    <option value="">Todos status</option>
+                    <option value="Pago">Pago</option>
+                    <option value="Pendente">Pendente</option>
+                    <option value="Agendado">Agendado</option>
+                </select>
+                <input type="month" id="filter-mes" onchange="loadTransactions()">
+            </div>
+
+            <div class="transactions-table">
+                <table>
+                    <thead>
+                        <tr>
+        <th>Data</th>
+        <th>Descrição</th>
+        <th>Categoria</th>
+        <th>Valor</th>
+        <th>Status</th>
+        <th>Comprovante</th>
+        <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-list">
+                        <tr><td colspan="6" class="empty-state"><i class="fas fa-inbox"></i> Nenhuma transação encontrada</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ========== PAGE AGENDAMENTOS ========== -->
+        <div id="page-agendamentos" style="display:none;">
+            <div class="section-header">
+                <h2><i class="fas fa-calendar-alt" style="color:var(--primary)"></i> Agendamentos</h2>
+            </div>
+            <div id="agendamentos-list" class="agendamentos-list">
+                <div class="loading"><i class="fas fa-spinner"></i> Carregando agendamentos...</div>
+            </div>
+        </div>
+
+        <!-- ========== PAGE RELATORIOS ========== -->
+<div id="page-relatorios" style="display:none;">
+    <div class="section-header">
+        <h2><i class="fas fa-file-alt" style="color:var(--primary)"></i> Relatórios</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn-primary" onclick="exportCSV()">
+                <i class="fas fa-file-csv"></i> Exportar CSV
+            </button>
+            <button class="btn-primary" onclick="exportPDF()" style="background:var(--danger);">
+                <i class="fas fa-file-pdf"></i> Exportar PDF
+            </button>
+        </div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px;">
+    <button class="btn-primary" onclick="backupDados()" style="background:var(--success);">
+        <i class="fas fa-download"></i> Backup
+    </button>
+    <button class="btn-primary" onclick="restaurarDados()" style="background:var(--warning);">
+        <i class="fas fa-upload"></i> Restaurar
+    </button>
+    <input type="file" id="restoreFile" accept=".json" style="display:none;" onchange="restoreBackup(event)">
+</div>
+    <div class="card" style="padding:30px;">
+        <h3 style="margin-bottom:20px;">Resumo por Mês</h3>
+        <div id="relatorio-mensal">
+            <div class="loading"><i class="fas fa-spinner"></i> Carregando...</div>
+        </div>
+    </div>
+</div>
+    </div>
+
+    <!-- ========== MODAL ========== -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modal-title">Nova Transação</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="transaction-form" onsubmit="saveTransaction(event)">
+                <input type="hidden" id="edit-id">
+                
+                <div class="form-group">
+                    <label>Tipo</label>
+                    <select id="form-tipo" required>
+                        <option value="Receita">Receita</option>
+                        <option value="Despesa">Despesa</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Categoria</label>
+                    <select id="form-categoria" required>
+                        <option value="Alimentação">Alimentação</option>
+                        <option value="Transporte">Transporte</option>
+                        <option value="Moradia">Moradia</option>
+                        <option value="Lazer">Lazer</option>
+                        <option value="Saúde">Saúde</option>
+                        <option value="Educação">Educação</option>
+                        <option value="Salário">Salário</option>
+                        <option value="Investimentos">Investimentos</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Descrição</label>
+                    <input type="text" id="form-descricao" required placeholder="Ex: Supermercado">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Valor (R$)</label>
+                        <input type="number" id="form-valor" required step="0.01" min="0.01" placeholder="0,00">
+                    </div>
+                    <div class="form-group">
+                        <label>Data</label>
+                        <input type="date" id="form-data" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="form-status">
+                        <option value="Pago">Pago</option>
+                        <option value="Pendente">Pendente</option>
+                        <option value="Agendado">Agendado</option>
+                    </select>
+                </div>
+
+<div class="form-group">
+    <label>Recorrência</label>
+    <select id="form-recorrencia" onchange="toggleRecorrencia()">
+        <option value="Única">Única</option>
+        <option value="Mensal">Mensal</option>
+        <option value="Semanal">Semanal</option>
+        <option value="Anual">Anual</option>
+    </select>
+</div>
+
+<div id="recorrencia-fields" style="display:none;">
+    <div class="form-group">
+        <label>Dia do mês/semana</label>
+        <input type="number" id="form-dia" min="1" max="31" placeholder="Ex: 5">
+        <small style="color:var(--text-light);font-size:12px;">Dia do mês (1-31) ou semana (1-7)</small>
+    </div>
+    <div class="form-group">
+        <label>Data de término (opcional)</label>
+        <input type="date" id="form-data-fim">
+    </div>
+</div>
+
+<!-- Campo para comprovante -->
+<div class="form-group">
+    <label>Comprovante (opcional)</label>
+    <input type="file" id="form-comprovante" accept="image/*,.pdf" capture="environment">
+    <div id="preview-comprovante" style="margin-top:10px;"></div>
+</div>
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-save"></i> Salvar
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========== JAVASCRIPT COMPLETO ========== -->
+    <script>
+        // =============================================
+        // CONFIGURAÇÃO SUPABASE - SUBSTITUA AQUI!
+        // =============================================
+        const SUPABASE_URL = "https://tequojaavrbeqqzttlcn.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_bwN244USM9uZ5-7ZjcdpEA_UTlcVI8o";
+        
+        // Inicializa Supabase
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // =============================================
+        // ESTADO GLOBAL
+        // =============================================
+        let currentUser = null;
+        let charts = {};
+        let allTransactions = [];
+
+        // =============================================
+        // AUTENTICAÇÃO
+        // =============================================
+        async function checkAuth() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) {
+                currentUser = session.user;
+                document.getElementById('user-email').textContent = currentUser.email;
+                loadDashboard();
+                loadAgendamentos();
+                return true;
+            } else {
+                // Se não estiver logado, tenta login automático (para demo)
+                await autoLogin();
+                return false;
+            }
+        }
+
+        async function autoLogin() {
+            try {
+                // Tenta login com credenciais padrão (para demonstração)
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email: 'demo@financas.com',
+                    password: 'demo123456'
+                });
+                if (data.user) {
+                    currentUser = data.user;
+                    document.getElementById('user-email').textContent = currentUser.email;
+                    loadDashboard();
+                    loadAgendamentos();
+                }
+            } catch (e) {
+                // Se não tiver usuário, mostra tela de login
+                showLoginScreen();
+            }
+        }
+
+        function showLoginScreen() {
+            const html = `
+                <div style="display:flex;justify-content:center;align-items:center;min-height:80vh;">
+                    <div class="card" style="max-width:400px;width:100%;padding:40px;">
+                        <h2 style="text-align:center;margin-bottom:30px;">
+                            <i class="fas fa-wallet" style="color:var(--primary)"></i> Finanças Pro
+                        </h2>
+                        <form onsubmit="login(event)">
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="login-email" value="demo@financas.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Senha</label>
+                                <input type="password" id="login-password" value="demo123456" required>
+                            </div>
+                            <button type="submit" class="btn-submit">
+                                <i class="fas fa-sign-in-alt"></i> Entrar
+                            </button>
+                            <p style="text-align:center;margin-top:15px;font-size:13px;color:var(--text-light);">
+                                Use as credenciais acima ou crie uma conta no Supabase
+                            </p>
+                        </form>
+                    </div>
+                </div>
+            `;
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        async function login(event) {
+            event.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+            if (error) {
+                alert('Erro ao fazer login: ' + error.message);
+                return;
+            }
+            if (data.user) {
+                currentUser = data.user;
+                location.reload();
+            }
+        }
+
+        async function logout() {
+            await supabase.auth.signOut();
+            location.reload();
+        }
+
+        // =============================================
+        // NAVEGAÇÃO
+        // =============================================
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                const page = this.dataset.page;
+                showPage(page);
+                document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                if (window.innerWidth <= 768) {
+                    document.getElementById('sidebar').classList.remove('open');
+                }
+            });
+        });
+
+        function showPage(page) {
+    const pages = ['dashboard', 'transactions', 'agendamentos', 'relatorios', 'orcamentos', 'metas'];  // ✅ ADICIONADO 'metas'
+    pages.forEach(p => {
+        const el = document.getElementById(`page-${p}`);
+        if (el) el.style.display = p === page ? 'block' : 'none';
+    });
+
+    const titles = {
+        dashboard: ['Dashboard', 'Visão geral das suas finanças'],
+        transactions: ['Transações', 'Gerencie todas suas transações'],
+        agendamentos: ['Agendamentos', 'Transações programadas'],
+        relatorios: ['Relatórios', 'Análise detalhada das suas finanças'],
+        orcamentos: ['Orçamentos', 'Controle seus gastos por categoria'],
+        metas: ['Metas', 'Suas metas financeiras']  // ✅ ADICIONADO
+    };
+    document.getElementById('page-title').textContent = titles[page][0];
+    document.getElementById('page-subtitle').textContent = titles[page][1];
+
+    if (page === 'transactions') loadTransactions();
+    if (page === 'relatorios') loadRelatorios();
+    if (page === 'orcamentos') loadOrcamentos();
+    if (page === 'metas') loadMetas();  // ✅ ADICIONADO
+}
+
+        function toggleMobileMenu() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // =============================================
+        // TEMA
+        // =============================================
+        function toggleTheme() {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            document.getElementById('theme-icon').className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+            document.getElementById('theme-text').textContent = isDark ? 'Tema Claro' : 'Tema Escuro';
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        }
+
+        // Carregar tema salvo
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-theme');
+            document.getElementById('theme-icon').className = 'fas fa-sun';
+            document.getElementById('theme-text').textContent = 'Tema Claro';
+        }
+
+        // =============================================
+        // NOTIFICAÇÕES
+        // =============================================
+        function showNotification(message, type = 'success') {
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                warning: 'fa-exclamation-triangle'
+            };
+            const div = document.createElement('div');
+            div.className = `notification ${type}`;
+            div.innerHTML = `
+                <i class="fas ${icons[type] || icons.success}"></i>
+                <span>${message}</span>
+                <button class="close-notif" onclick="this.parentElement.remove()">&times;</button>
+            `;
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 4000);
+        }
+
+        // =============================================
+        // MODAL
+        // =============================================
+        function openModal(transaction = null) {
+            document.getElementById('modalOverlay').classList.add('show');
+            if (transaction) {
+                document.getElementById('modal-title').textContent = 'Editar Transação';
+                document.getElementById('edit-id').value = transaction.id;
+                document.getElementById('form-tipo').value = transaction.tipo;
+                document.getElementById('form-categoria').value = transaction.categoria;
+                document.getElementById('form-descricao').value = transaction.descricao;
+                document.getElementById('form-valor').value = transaction.valor;
+                document.getElementById('form-data').value = transaction.data;
+                document.getElementById('form-status').value = transaction.status;
+            } else {
+                document.getElementById('modal-title').textContent = 'Nova Transação';
+                document.getElementById('edit-id').value = '';
+                document.getElementById('form-tipo').value = 'Receita';
+                document.getElementById('form-categoria').value = 'Alimentação';
+                document.getElementById('form-descricao').value = '';
+                document.getElementById('form-valor').value = '';
+                document.getElementById('form-data').value = new Date().toISOString().split('T')[0];
+                document.getElementById('form-status').value = 'Pago';
+            }
+        }
+        
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('show');
+        }
+
+        // Fechar modal ao clicar fora
+        document.getElementById('modalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // =============================================
+        // CRUD TRANSAÇÕES
+        // =============================================
+        async function saveTransaction(event) {
+    event.preventDefault();
+    if (!currentUser) {
+        showNotification('Faça login primeiro', 'error');
+        return;
+    }
+
+    // ========== VALIDAÇÕES ==========
+    const tipo = document.getElementById('form-tipo').value;
+    const categoria = document.getElementById('form-categoria').value;
+    const descricao = document.getElementById('form-descricao').value.trim();
+    const valor = parseFloat(document.getElementById('form-valor').value);
+    const data = document.getElementById('form-data').value;
+    const status = document.getElementById('form-status').value;
+
+    // 1. Validar descrição (mínimo 3 caracteres)
+    if (descricao.length < 3) {
+        showNotification('Descrição deve ter pelo menos 3 caracteres', 'error');
+        return;
+    }
+
+    // 2. Validar descrição (máximo 100 caracteres)
+    if (descricao.length > 100) {
+        showNotification('Descrição muito longa (máx 100 caracteres)', 'error');
+        return;
+    }
+
+    // 3. Validar valor (deve ser positivo)
+    if (isNaN(valor) || valor <= 0) {
+        showNotification('Valor deve ser maior que zero', 'error');
+        return;
+    }
+
+    // 4. Validar valor (máximo 1 milhão)
+    if (valor > 1000000) {
+        showNotification('Valor muito alto (máx R$ 1.000.000)', 'error');
+        return;
+    }
+
+    // 5. Validar data
+    if (!data) {
+        showNotification('Selecione uma data válida', 'error');
+        return;
+    }
+
+    // 6. Validar data futura (não pode ser muito distante)
+    const dataObj = new Date(data + 'T00:00:00');
+    const hoje = new Date();
+    const dataLimite = new Date();
+    dataLimite.setFullYear(dataLimite.getFullYear() + 10); // 10 anos no futuro
+    
+    if (dataObj > dataLimite) {
+        showNotification('Data muito distante (máx 10 anos)', 'error');
+        return;
+    }
+
+    // 7. Validar categoria para cada tipo
+    if (tipo === 'Receita') {
+        const categoriasReceita = ['Salário', 'Investimentos', 'Outros'];
+        if (!categoriasReceita.includes(categoria)) {
+            showNotification('Para receitas, use: Salário, Investimentos ou Outros', 'warning');
+            // Aviso apenas, não bloqueia
+        }
+    }
+
+
+    // ========== FIM DAS VALIDAÇÕES ==========
+
+    const id = document.getElementById('edit-id').value;
+    const dataToSave = {
+        user_id: currentUser.id,
+        tipo: tipo,
+        categoria: categoria,
+        descricao: descricao,
+        valor: valor,
+        data: data,
+        status: status,
+        updated_at: new Date().toISOString(),
+        recorrencia: document.getElementById('form-recorrencia').value,
+dia_recorrencia: parseInt(document.getElementById('form-dia').value) || null,
+data_fim: document.getElementById('form-data-fim').value || null
+    };
+
+    let result;
+    if (id) {
+        result = await supabase
+            .from('transacoes')
+            .update(dataToSave)
+            .eq('id', id);
+    } else {
+        dataToSave.created_at = new Date().toISOString();
+        result = await supabase
+            .from('transacoes')
+            .insert([dataToSave]);
+    }
+
+    if (result.error) {
+        showNotification('Erro ao salvar: ' + result.error.message, 'error');
+        return;
+    }
+
+    // ========== NOVO: Upload do comprovante ==========
+    const fileInput = document.getElementById('form-comprovante');
+    if (fileInput && fileInput.files.length > 0) {
+        const transacaoId = result.data ? result.data[0].id : id;
+        const file = fileInput.files[0];
+        const url = await uploadComprovante(file, transacaoId);
+        
+        if (url) {
+            // Atualizar a transação com a URL do comprovante
+            await supabase
+                .from('transacoes')
+                .update({ comprovante_url: url })
+                .eq('id', transacaoId);
+        }
+    }
+
+    showNotification(id ? '✅ Transação atualizada!' : '✅ Transação criada!');
+    closeModal();
+    loadDashboard();
+    loadTransactions();
+    loadAgendamentos();
+}
+
+// =============================================
+// NOTIFICAÇÕES PUSH
+// =============================================
+function solicitarPermissaoNotificacao() {
+    if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+    }
+}
+
+function enviarNotificacao(titulo, mensagem, icone = '💰') {
+    if (!('Notification' in window)) return;
+    if (Notification.permission !== 'granted') return;
+    
+    if (document.hidden) {
+        new Notification(titulo, {
+            body: mensagem,
+            icon: 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${encodeURIComponent('#6C63FF')}"><circle cx="12" cy="12" r="10"/><text x="12" y="16" text-anchor="middle" fill="white" font-size="14">${icone}</text></svg>`)
+        });
+    }
+}
+
+// Verificar contas próximas do vencimento
+async function verificarContasProximas() {
+    if (!currentUser) return;
+    
+    const hoje = new Date();
+    const amanha = new Date(hoje);
+    amanha.setDate(amanha.getDate() + 3); // 3 dias
+    
+    const hojeStr = hoje.toISOString().split('T')[0];
+    const amanhaStr = amanha.toISOString().split('T')[0];
+    
+    const { data } = await supabase
+        .from('transacoes')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .eq('status', 'Agendado')
+        .gte('data', hojeStr)
+        .lte('data', amanhaStr);
+    
+    if (data && data.length > 0) {
+        data.forEach(t => {
+            enviarNotificacao(
+                '📅 Conta próxima do vencimento',
+                `${t.descricao} - R$ ${t.valor.toFixed(2)} em ${formatDate(t.data)}`
+            );
+        });
+    }
+}
+
+// Solicitar permissão ao carregar
+document.addEventListener('DOMContentLoaded', function() {
+    // ... código existente ...
+    solicitarPermissaoNotificacao();
+    
+    // Verificar contas a cada 6 horas
+    setInterval(verificarContasProximas, 6 * 60 * 60 * 1000);
+    // Verificar agora também
+    setTimeout(verificarContasProximas, 5000);
+});
+
+// =============================================
+// METAS
+// =============================================
+
+function openMetaModal(meta = null) {
+    const edit = meta ? 'Editar' : 'Nova';
+    const html = `
+        <div class="modal-overlay show" id="metaModal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2>${edit} Meta</h2>
+                    <button class="modal-close" onclick="closeMetaModal()">&times;</button>
+                </div>
+                <form onsubmit="saveMeta(event)">
+                    <input type="hidden" id="meta-id" value="${meta ? meta.id : ''}">
+                    <div class="form-group">
+                        <label>Nome da Meta</label>
+                        <input type="text" id="meta-nome" required placeholder="Ex: Viagem para Europa" value="${meta ? meta.nome : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Valor da Meta (R$)</label>
+                        <input type="number" id="meta-valor" required step="0.01" min="0.01" placeholder="Ex: 5000" value="${meta ? meta.valor_meta : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Valor Atual (R$)</label>
+                        <input type="number" id="meta-atual" step="0.01" min="0" placeholder="Ex: 1000" value="${meta ? meta.valor_atual : '0'}">
+                    </div>
+                    <div class="form-group">
+                        <label>Data Limite</label>
+                        <input type="date" id="meta-data" value="${meta ? meta.data_limite : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Cor</label>
+                        <input type="color" id="meta-cor" value="${meta ? meta.cor : '#6C63FF'}">
+                    </div>
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-save"></i> Salvar Meta
+                    </button>
+                </form>
+            </div>
+        </div>
+    `;
+    
+    const existing = document.getElementById('metaModal');
+    if (existing) existing.remove();
+    document.body.insertAdjacentHTML('beforeend', html);
+}
+
+function closeMetaModal() {
+    const modal = document.getElementById('metaModal');
+    if (modal) modal.remove();
+}
+
+async function saveMeta(event) {
+    event.preventDefault();
+    if (!currentUser) return;
+
+    const id = document.getElementById('meta-id').value;
+    const nome = document.getElementById('meta-nome').value.trim();
+    const valor_meta = parseFloat(document.getElementById('meta-valor').value);
+    const valor_atual = parseFloat(document.getElementById('meta-atual').value) || 0;
+    const data_limite = document.getElementById('meta-data').value;
+    const cor = document.getElementById('meta-cor').value;
+
+    if (nome.length < 3) {
+        showNotification('Nome deve ter pelo menos 3 caracteres', 'error');
+        return;
+    }
+
+    const data = {
+        user_id: currentUser.id,
+        nome: nome,
+        valor_meta: valor_meta,
+        valor_atual: valor_atual,
+        data_limite: data_limite || null,
+        cor: cor,
+        updated_at: new Date().toISOString()
+    };
+
+    let result;
+    if (id) {
+        result = await supabase.from('metas').update(data).eq('id', id);
+    } else {
+        data.created_at = new Date().toISOString();
+        result = await supabase.from('metas').insert([data]);
+    }
+
+    if (result.error) {
+        showNotification('Erro: ' + result.error.message, 'error');
+        return;
+    }
+
+    showNotification('✅ Meta salva!');
+    closeMetaModal();
+    loadMetas();
+}
+
+async function loadMetas() {
+    if (!currentUser) return;
+
+    const { data, error } = await supabase
+        .from('metas')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false });
+
+    if (error) {
+        showNotification('Erro ao carregar metas: ' + error.message, 'error');
+        return;
+    }
+
+    const container = document.getElementById('metas-list');
+    if (!container) return;
+
+    if (!data || data.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state" style="grid-column:1/-1;">
+                <i class="fas fa-bullseye"></i>
+                <p>Nenhuma meta definida</p>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = data.map(m => {
+        const progresso = (m.valor_atual / m.valor_meta) * 100;
+        const status = progresso >= 100 ? '✅ Concluída' : `${progresso.toFixed(0)}%`;
+        
+        return `
+            <div class="card" style="grid-column: span 1;">
+                <div style="display:flex;justify-content:space-between;align-items:start;">
+                    <h3 style="font-size:18px;">${m.nome}</h3>
+                    <div style="display:flex;gap:8px;">
+                        <button onclick="editMeta('${m.id}')" style="background:none;border:none;color:var(--primary);cursor:pointer;">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteMeta('${m.id}')" style="background:none;border:none;color:var(--danger);cursor:pointer;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin:15px 0;">
+                    <div>
+                        <div style="font-size:24px;font-weight:700;color:${m.cor}">
+                            R$ ${m.valor_atual.toFixed(2)}
+                        </div>
+                        <div style="font-size:13px;color:var(--text-light);">
+                            de R$ ${m.valor_meta.toFixed(2)}
+                        </div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-size:20px;font-weight:700;">${status}</div>
+                        ${m.data_limite ? `<div style="font-size:12px;color:var(--text-light);">🗓️ ${formatDate(m.data_limite)}</div>` : ''}
+                    </div>
+                </div>
+                <div style="background:var(--bg);border-radius:10px;height:10px;overflow:hidden;">
+                    <div style="height:100%;width:${Math.min(progresso, 100)}%;background:${m.cor};border-radius:10px;transition:width 0.8s;"></div>
+                </div>
+                <button onclick="adicionarProgresso('${m.id}')" style="margin-top:10px;padding:8px 16px;background:var(--primary-gradient);color:white;border:none;border-radius:8px;cursor:pointer;width:100%;">
+                    <i class="fas fa-plus"></i> Adicionar Progresso
+                </button>
+            </div>
+        `;
+    }).join('');
+}
+
+async function editMeta(id) {
+    const { data } = await supabase
+        .from('metas')
+        .select('*')
+        .eq('id', id)
+        .single();
+    
+    if (data) openMetaModal(data);
+}
+
+async function deleteMeta(id) {
+    if (!confirm('Remover esta meta?')) return;
+    
+    const { error } = await supabase
+        .from('metas')
+        .delete()
+        .eq('id', id);
+
+    if (error) {
+        showNotification('Erro: ' + error.message, 'error');
+        return;
+    }
+
+    showNotification('Meta removida!');
+    loadMetas();
+}
+
+async function adicionarProgresso(id) {
+    const valor = prompt('Quanto deseja adicionar? (R$)');
+    if (!valor) return;
+    
+    const numero = parseFloat(valor);
+    if (isNaN(numero) || numero <= 0) {
+        showNotification('Valor inválido', 'error');
+        return;
+    }
+
+    const { data } = await supabase
+        .from('metas')
+        .select('valor_atual')
+        .eq('id', id)
+        .single();
+
+    if (data) {
+        const novoValor = data.valor_atual + numero;
+        const { error } = await supabase
+            .from('metas')
+            .update({ valor_atual: novoValor, updated_at: new Date().toISOString() })
+            .eq('id', id);
+
+        if (error) {
+            showNotification('Erro: ' + error.message, 'error');
+            return;
+        }
+
+        showNotification('✅ Progresso adicionado!');
+        loadMetas();
+    }
+}
+
+        async function deleteTransaction(id) {
+            if (!confirm('Tem certeza que deseja excluir esta transação?')) return;
+            
+            const { error } = await supabase
+                .from('transacoes')
+                .delete()
+                .eq('id', id);
+
+            if (error) {
+                showNotification('Erro ao excluir: ' + error.message, 'error');
+                return;
+            }
+
+            showNotification('Transação excluída!');
+            loadDashboard();
+            loadTransactions();
+            loadAgendamentos();
+        }
+
+        async function loadTransactions() {
+            if (!currentUser) return;
+
+            const tipo = document.getElementById('filter-tipo')?.value || '';
+            const categoria = document.getElementById('filter-categoria')?.value || '';
+            const status = document.getElementById('filter-status')?.value || '';
+            const mes = document.getElementById('filter-mes')?.value || '';
+
+            let query = supabase
+                .from('transacoes')
+                .select('*')
+                .eq('user_id', currentUser.id)
+                .order('data', { ascending: false });
+
+            if (tipo) query = query.eq('tipo', tipo);
+            if (categoria) query = query.eq('categoria', categoria);
+            if (status) query = query.eq('status', status);
+            if (mes) {
+                const [year, month] = mes.split('-');
+                const start = `${year}-${month}-01`;
+                const end = `${year}-${month}-${new Date(year, month, 0).getDate()}`;
+                query = query.gte('data', start).lte('data', end);
+            }
+
+            const { data, error } = await query;
+
+            if (error) {
+                showNotification('Erro ao carregar transações: ' + error.message, 'error');
+                return;
+            }
+
+            allTransactions = data || [];
+            renderTransactions(data || []);
+        }
+
+        function renderTransactions(transactions) {
+    const tbody = document.getElementById('transactions-list');
+    if (!tbody) return;
+
+    if (transactions.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">
+            <i class="fas fa-inbox"></i> Nenhuma transação encontrada
+        </td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = transactions.map(t => `
+        <tr>
+            <td>${formatDate(t.data)}</td>
+            <td><strong>${t.descricao}</strong></td>
+            <td>${t.categoria}</td>
+            <td class="${t.tipo === 'Receita' ? 'valor-receita' : 'valor-despesa'}">
+                ${t.tipo === 'Receita' ? '+' : '-'} R$ ${t.valor.toFixed(2)}
+            </td>
+            <td><span class="status-badge status-${t.status.toLowerCase()}">${t.status}</span></td>
+            <td>
+                ${t.comprovante_url ? `<button onclick="verComprovante('${t.comprovante_url}')" style="padding:4px 8px;background:var(--primary);color:white;border:none;border-radius:4px;cursor:pointer;">
+                    <i class="fas fa-image"></i>
+                </button>` : ''}
+            </td>
+            <td>
+                <div class="action-btns">
+                    <button class="btn-edit" onclick="editTransaction('${t.id}')">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn-delete" onclick="deleteTransaction('${t.id}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+        async function editTransaction(id) {
+            const { data, error } = await supabase
+                .from('transacoes')
+                .select('*')
+                .eq('id', id)
+                .single();
+
+            if (error) {
+                showNotification('Erro ao carregar transação', 'error');
+                return;
+            }
+
+            openModal(data);
+        }
+
+        // =============================================
+        // DASHBOARD
+        // =============================================
+        async function loadDashboard() {
+            if (!currentUser) return;
+
+            // Carregar transações do mês atual
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const startDate = `${year}-${month}-01`;
+            const endDate = `${year}-${month}-${new Date(year, now.getMonth() + 1, 0).getDate()}`;
+
+            const { data, error } = await supabase
+                .from('transacoes')
+                .select('*')
+                .eq('user_id', currentUser.id)
+                .gte('data', startDate)
+                .lte('data', endDate);
+
+            if (error) {
+                showNotification('Erro ao carregar dashboard: ' + error.message, 'error');
+                return;
+            }
+
+            const transactions = data || [];
+            const receitas = transactions.filter(t => t.tipo === 'Receita');
+            const despesas = transactions.filter(t => t.tipo === 'Despesa');
+            
+            const totalReceitas = receitas.reduce((sum, t) => sum + t.valor, 0);
+            const totalDespesas = despesas.reduce((sum, t) => sum + t.valor, 0);
+            const saldo = totalReceitas - totalDespesas;
+
+            // Atualizar cards
+            document.getElementById('total-balance').textContent = `R$ ${saldo.toFixed(2)}`;
+            document.getElementById('total-balance').className = `card-value ${saldo >= 0 ? 'positive' : 'negative'}`;
+            
+            document.getElementById('month-receitas').textContent = `R$ ${totalReceitas.toFixed(2)}`;
+            document.getElementById('month-despesas').textContent = `R$ ${totalDespesas.toFixed(2)}`;
+            document.getElementById('month-saldo').textContent = `R$ ${saldo.toFixed(2)}`;
+            document.getElementById('month-saldo').className = `card-value ${saldo >= 0 ? 'positive' : 'negative'}`;
+
+            // Comparativo com mês anterior
+            await loadComparativo(totalReceitas, totalDespesas);
+
+            // Carregar gráficos
+            loadCharts(transactions);
+
+            // Últimas transações
+            const ultimas = transactions.slice(0, 5);
+            renderUltimasTransacoes(ultimas);
+            
+            
+            
+            // ========== MÉTRICAS EXTRAS ==========
+// 1. Gasto médio diário
+const diasNoMes = new Date(year, now.getMonth() + 1, 0).getDate();
+const gastoDiario = totalDespesas / diasNoMes;
+
+// 2. Maior gasto do mês
+const maiorGasto = despesas.reduce((max, t) => t.valor > max.valor ? t : max, { valor: 0, descricao: 'Nenhum' });
+
+// 3. Previsão de saldo
+const previsaoSaldo = totalReceitas - (totalDespesas / diasNoMes * 30);
+
+// Adicionar no HTML (após os cards)
+const metricsHTML = `
+    <div class="cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+        <div class="card">
+            <div class="card-header">
+                <span>Gasto Médio Diário</span>
+                <i class="fas fa-calendar-day" style="color:var(--primary);"></i>
+            </div>
+            <div class="card-value" style="font-size:22px;">R$ ${gastoDiario.toFixed(2)}</div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span>Maior Gasto</span>
+                <i class="fas fa-arrow-trend-up" style="color:var(--danger);"></i>
+            </div>
+            <div class="card-value" style="font-size:18px;">R$ ${maiorGasto.valor.toFixed(2)}</div>
+            <div class="card-sub">${maiorGasto.descricao}</div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span>Previsão Saldo</span>
+                <i class="fas fa-clock" style="color:var(--warning);"></i>
+            </div>
+            <div class="card-value" style="font-size:22px;color:${previsaoSaldo >= 0 ? 'var(--success)' : 'var(--danger)'};">
+                R$ ${previsaoSaldo.toFixed(2)}
+            </div>
+            <div class="card-sub">Projeção para fim do mês</div>
+        </div>
+    </div>
+    
+    <!-- Gráfico de Fluxo de Caixa -->
+<div class="charts-grid" style="grid-template-columns:1fr;">
+    <div class="chart-container">
+        <h3><i class="fas fa-wave-square" style="color:var(--primary)"></i> Fluxo de Caixa Diário</h3>
+        <div class="chart-wrapper" style="height:200px;">
+            <canvas id="chartFluxo"></canvas>
+        </div>
+    </div>
+</div>
+`;
+
+// Inserir após os cards principais
+const cardsGrid = document.querySelector('.cards-grid');
+cardsGrid.insertAdjacentHTML('afterend', metricsHTML);
+        }
+
+        async function loadComparativo(receitasAtual, despesasAtual) {
+            const now = new Date();
+            const month = now.getMonth();
+            const year = now.getFullYear();
+            
+            // Mês anterior
+            const prevMonth = month === 0 ? 11 : month - 1;
+            const prevYear = month === 0 ? year - 1 : year;
+            const prevMonthStr = String(prevMonth + 1).padStart(2, '0');
+            const startPrev = `${prevYear}-${prevMonthStr}-01`;
+            const endPrev = `${prevYear}-${prevMonthStr}-${new Date(prevYear, prevMonth + 1, 0).getDate()}`;
+
+            const { data } = await supabase
+                .from('transacoes')
+                .select('*')
+                .eq('user_id', currentUser.id)
+                .gte('data', startPrev)
+                .lte('data', endPrev);
+
+            const prevTrans = data || [];
+            const prevReceitas = prevTrans.filter(t => t.tipo === 'Receita').reduce((s, t) => s + t.valor, 0);
+            const prevDespesas = prevTrans.filter(t => t.tipo === 'Despesa').reduce((s, t) => s + t.valor, 0);
+
+            const calcVariacao = (atual, anterior) => {
+                if (anterior === 0) return atual > 0 ? '+100%' : '0%';
+                const variacao = ((atual - anterior) / anterior * 100);
+                return `${variacao >= 0 ? '+' : ''}${variacao.toFixed(1)}%`;
+            };
+
+            document.getElementById('month-receitas-sub').textContent = 
+                `${calcVariacao(receitasAtual, prevReceitas)} vs mês anterior`;
+            document.getElementById('month-despesas-sub').textContent = 
+                `${calcVariacao(despesasAtual, prevDespesas)} vs mês anterior`;
+        }
+
+        function renderUltimasTransacoes(transactions) {
+            const container = document.getElementById('ultimas-transacoes');
+            if (!container) return;
+
+            if (transactions.length === 0) {
+                container.innerHTML = `
+                    <div class="card" style="padding:30px;text-align:center;color:var(--text-light);">
+                        <i class="fas fa-inbox" style="font-size:32px;display:block;margin-bottom:10px;"></i>
+                        Nenhuma transação este mês
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="transactions-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Descrição</th>
+                                <th>Categoria</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${transactions.map(t => `
+                                <tr>
+                                    <td>${formatDate(t.data)}</td>
+                                    <td><strong>${t.descricao}</strong></td>
+                                    <td>${t.categoria}</td>
+                                    <td class="${t.tipo === 'Receita' ? 'valor-receita' : 'valor-despesa'}">
+                                        ${t.tipo === 'Receita' ? '+' : '-'} R$ ${t.valor.toFixed(2)}
+                                    </td>
+                                    <td><span class="status-badge status-${t.status.toLowerCase()}">${t.status}</span></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        // =============================================
+        // GRÁFICOS
+        // =============================================
+        function loadCharts(transactions) {
+            // Gráfico de Evolução (últimos 6 meses)
+            const meses = [];
+            const receitasMensais = [];
+            const despesasMensais = [];
+
+            const now = new Date();
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                const mesStr = `${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+                meses.push(mesStr);
+
+                const start = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+                const end = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()}`;
+
+                const filtradas = transactions.filter(t => t.data >= start && t.data <= end);
+                const rec = filtradas.filter(t => t.tipo === 'Receita').reduce((s, t) => s + t.valor, 0);
+                const desp = filtradas.filter(t => t.tipo === 'Despesa').reduce((s, t) => s + t.valor, 0);
+                receitasMensais.push(rec);
+                despesasMensais.push(desp);
+            }
+
+            // Destroy existing charts
+            if (charts.evolucao) charts.evolucao.destroy();
+            if (charts.categorias) charts.categorias.destroy();
+
+            // Chart Evolução
+            const ctx1 = document.getElementById('chartEvolucao').getContext('2d');
+            charts.evolucao = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: meses,
+                    datasets: [
+                        {
+                            label: 'Receitas',
+                            data: receitasMensais,
+                            backgroundColor: 'rgba(0, 212, 160, 0.7)',
+                            borderColor: '#00D4A0',
+                            borderWidth: 2,
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Despesas',
+                            data: despesasMensais,
+                            backgroundColor: 'rgba(255, 107, 107, 0.7)',
+                            borderColor: '#FF6B6B',
+                            borderWidth: 2,
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: value => 'R$ ' + value.toFixed(0)
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Chart Categorias (apenas despesas)
+            const despesas = transactions.filter(t => t.tipo === 'Despesa');
+            const categorias = {};
+            despesas.forEach(t => {
+                categorias[t.categoria] = (categorias[t.categoria] || 0) + t.valor;
+            });
+
+            const labels = Object.keys(categorias);
+            const values = Object.values(categorias);
+            const colors = [
+                '#FF6B6B', '#FFB84D', '#6C63FF', '#00D4A0',
+                '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD'
+            ];
+
+            const ctx2 = document.getElementById('chartCategorias').getContext('2d');
+            charts.categorias = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: labels.length > 0 ? labels : ['Sem dados'],
+                    datasets: [{
+                        data: values.length > 0 ? values : [1],
+                        backgroundColor: colors.slice(0, values.length || 1),
+                        borderWidth: 3,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 15,
+                                font: { size: 12 }
+                            }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
+        }
+
+        // =============================================
+        // AGENDAMENTOS
+        // =============================================
+        async function loadAgendamentos() {
+            if (!currentUser) return;
+
+            const { data, error } = await supabase
+                .from('transacoes')
+                .select('*')
+                .eq('user_id', currentUser.id)
+                .eq('status', 'Agendado')
+                .order('data', { ascending: true });
+
+            if (error) {
+                showNotification('Erro ao carregar agendamentos: ' + error.message, 'error');
+                return;
+            }
+
+            const container = document.getElementById('agendamentos-list');
+            const badge = document.getElementById('agendamentos-badge');
+            
+            if (badge) badge.textContent = (data || []).length;
+
+            if (!container) return;
+
+            if (!data || data.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-check"></i>
+                        <p>Nenhum agendamento futuro</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = data.map(t => `
+                <div class="agendamento-item">
+                    <div class="info">
+                        <span class="title">${t.descricao}</span>
+                        <span class="date">
+                            <i class="fas fa-calendar"></i> ${formatDate(t.data)}
+                            <span style="margin-left:10px;color:var(--text-light);">${t.categoria}</span>
+                        </span>
+                    </div>
+                    <div class="valor ${t.tipo === 'Receita' ? 'positive' : 'negative'}">
+                        ${t.tipo === 'Receita' ? '+' : '-'} R$ ${t.valor.toFixed(2)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // =============================================
+        // RELATÓRIOS
+        // =============================================
+        async function loadRelatorios() {
+            if (!currentUser) return;
+
+            const { data, error } = await supabase
+                .from('transacoes')
+                .select('*')
+                .eq('user_id', currentUser.id)
+                .order('data', { ascending: false });
+
+            if (error) {
+                showNotification('Erro ao carregar relatórios: ' + error.message, 'error');
+                return;
+            }
+
+            const container = document.getElementById('relatorio-mensal');
+            if (!container) return;
+
+            // Agrupar por mês
+            const meses = {};
+            (data || []).forEach(t => {
+                const key = t.data.substring(0, 7);
+                if (!meses[key]) meses[key] = { receitas: 0, despesas: 0, total: 0 };
+                if (t.tipo === 'Receita') meses[key].receitas += t.valor;
+                else meses[key].despesas += t.valor;
+                meses[key].total = meses[key].receitas - meses[key].despesas;
+            });
+
+            const sorted = Object.keys(meses).sort().reverse();
+            
+            if (sorted.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-chart-line"></i>
+                        <p>Nenhum dado para gerar relatório</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="transactions-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mês</th>
+                                <th>Receitas</th>
+                                <th>Despesas</th>
+                                <th>Saldo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${sorted.map(mes => {
+                                const m = meses[mes];
+                                const [year, month] = mes.split('-');
+                                const nomeMes = new Date(year, month - 1, 1).toLocaleString('pt-BR', { month: 'long' });
+                                return `
+                                    <tr>
+                                        <td><strong>${nomeMes}/${year}</strong></td>
+                                        <td class="valor-receita">R$ ${m.receitas.toFixed(2)}</td>
+                                        <td class="valor-despesa">R$ ${m.despesas.toFixed(2)}</td>
+                                        <td class="${m.total >= 0 ? 'valor-receita' : 'valor-despesa'}">
+                                            R$ ${m.total.toFixed(2)}
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        // =============================================
+        // EXPORTAR CSV
+        // =============================================
+        function exportCSV() {
+            if (allTransactions.length === 0) {
+                showNotification('Nenhuma transação para exportar', 'warning');
+                return;
+            }
+
+            const headers = ['Data', 'Tipo', 'Categoria', 'Descrição', 'Valor', 'Status'];
+            const rows = allTransactions.map(t => [
+                t.data,
+                t.tipo,
+                t.categoria,
+                t.descricao,
+                t.valor.toFixed(2),
+                t.status
+            ]);
+
+            const csv = [headers, ...rows].map(row => row.join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `transacoes_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showNotification('CSV exportado com sucesso!');
+        }
+
+        // =============================================
+        // UTILITÁRIOS
+        // =============================================
+        function formatDate(dateStr) {
+            const d = new Date(dateStr + 'T00:00:00');
+            return d.toLocaleDateString('pt-BR');
+        }
+
+        // =============================================
+        // INICIALIZAÇÃO
+        // =============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            
+            // Set default month filter
+            const now = new Date();
+            const monthInput = document.getElementById('filter-mes');
+            if (monthInput) {
+                monthInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            }
+        });
+
+        // Auto-refresh a cada 30 segundos
+        setInterval(() => {
+            if (currentUser && document.getElementById('page-dashboard').style.display !== 'none') {
+                loadDashboard();
+            }
+        }, 30000);
+
+        console.log('🚀 Finanças Pro App carregado!');
+        console.log('📊 Substitua SUPABASE_URL e SUPABASE_KEY pelas suas credenciais');
+        console.log('💡 Use as credenciais demo@financas.com / demo123456 ou crie sua conta');
+        
+        // =============================================
+// ORÇAMENTOS
+// =============================================
+
+// Abrir modal de orçamento
+function openOrcamentoModal() {
+    const html = `
+        <div class="modal-overlay show" id="orcamentoModal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2>Definir Orçamento</h2>
+                    <button class="modal-close" onclick="closeOrcamentoModal()">&times;</button>
+                </div>
+                <form onsubmit="saveOrcamento(event)">
+                    <div class="form-group">
+                        <label>Categoria</label>
+                        <select id="orcamento-categoria" required>
+                            <option value="Alimentação">Alimentação</option>
+                            <option value="Transporte">Transporte</option>
+                            <option value="Moradia">Moradia</option>
+                            <option value="Lazer">Lazer</option>
+                            <option value="Saúde">Saúde</option>
+                            <option value="Educação">Educação</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Mês</label>
+                        <input type="month" id="orcamento-mes" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Limite (R$)</label>
+                        <input type="number" id="orcamento-limite" required step="0.01" min="0.01" placeholder="Ex: 1000">
+                    </div>
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-save"></i> Salvar Orçamento
+                    </button>
+                </form>
+            </div>
+        </div>
+    `;
+    
+    // Remove modal existente se houver
+    const existing = document.getElementById('orcamentoModal');
+    if (existing) existing.remove();
+    
+    document.body.insertAdjacentHTML('beforeend', html);
+    document.getElementById('orcamento-mes').value = new Date().toISOString().slice(0, 7);
+}
+
+function closeOrcamentoModal() {
+    const modal = document.getElementById('orcamentoModal');
+    if (modal) modal.remove();
+}
+
+// Salvar orçamento
+async function saveOrcamento(event) {
+    event.preventDefault();
+    if (!currentUser) {
+        showNotification('Faça login primeiro', 'error');
+        return;
+    }
+
+    const categoria = document.getElementById('orcamento-categoria').value;
+    const mes = document.getElementById('orcamento-mes').value;
+    const limite = parseFloat(document.getElementById('orcamento-limite').value);
+
+    if (limite <= 0) {
+        showNotification('Limite deve ser maior que zero', 'error');
+        return;
+    }
+
+    const { error } = await supabase
+        .from('orcamentos')
+        .upsert({
+            user_id: currentUser.id,
+            categoria: categoria,
+            mes: mes,
+            limite: limite,
+            updated_at: new Date().toISOString()
+        });
+
+    if (error) {
+        showNotification('Erro ao salvar orçamento: ' + error.message, 'error');
+        return;
+    }
+
+    showNotification('✅ Orçamento definido com sucesso!');
+    closeOrcamentoModal();
+    loadOrcamentos();
+}
+
+// Carregar orçamentos
+async function loadOrcamentos() {
+    if (!currentUser) return;
+
+    const { data, error } = await supabase
+        .from('orcamentos')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('mes', { ascending: false });
+
+    if (error) {
+        showNotification('Erro ao carregar orçamentos: ' + error.message, 'error');
+        return;
+    }
+
+    const container = document.getElementById('orcamentos-list');
+    if (!container) return;
+
+    if (!data || data.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state" style="grid-column: 1 / -1;">
+                <i class="fas fa-coins"></i>
+                <p>Nenhum orçamento definido</p>
+            </div>
+        `;
+        return;
+    }
+
+    // Buscar gastos reais para cada categoria
+    const gastosReais = await getGastosPorCategoria();
+
+    container.innerHTML = data.map(orc => {
+        const gasto = gastosReais[orc.categoria] || 0;
+        const percentual = (gasto / orc.limite) * 100;
+        const status = percentual > 100 ? 'danger' : percentual > 80 ? 'warning' : 'success';
+        
+        return `
+            <div class="card" style="grid-column: span 1;">
+                <div class="card-header">
+                    <span><strong>${orc.categoria}</strong></span>
+                    <span style="font-size:12px;color:var(--text-light);">
+                        ${orc.mes.replace('-', '/')}
+                    </span>
+                </div>
+                <div style="font-size:24px;font-weight:700;margin:10px 0;">
+                    R$ ${gasto.toFixed(2)}
+                </div>
+                <div style="font-size:14px;color:var(--text-light);">
+                    de R$ ${orc.limite.toFixed(2)}
+                </div>
+                <div style="margin-top:10px;background:var(--bg);border-radius:10px;height:8px;overflow:hidden;">
+                    <div style="height:100%;width:${Math.min(percentual, 100)}%;background:${percentual > 100 ? 'var(--danger)' : percentual > 80 ? 'var(--warning)' : 'var(--success)'};border-radius:10px;transition:width 0.5s;"></div>
+                </div>
+                <div style="margin-top:5px;display:flex;justify-content:space-between;font-size:12px;color:var(--text-light);">
+                    <span>${percentual.toFixed(0)}%</span>
+                    <span>${status === 'danger' ? '⚠️ Excedido!' : status === 'warning' ? '⚠️ Atenção!' : '✅ OK'}</span>
+                </div>
+                <button onclick="deleteOrcamento('${orc.id}')" style="margin-top:10px;padding:4px 12px;background:var(--danger);color:white;border:none;border-radius:6px;cursor:pointer;">
+                    <i class="fas fa-trash"></i> Remover
+                </button>
+            </div>
+        `;
+    }).join('');
+}
+
+// Buscar gastos por categoria
+async function getGastosPorCategoria() {
+    if (!currentUser) return {};
+
+    const mes = new Date().toISOString().slice(0, 7);
+    const start = `${mes}-01`;
+    const end = `${mes}-${new Date().getDate()}`;
+
+    const { data } = await supabase
+        .from('transacoes')
+        .select('categoria, valor')
+        .eq('user_id', currentUser.id)
+        .eq('tipo', 'Despesa')
+        .gte('data', start)
+        .lte('data', end);
+
+    const gastos = {};
+    (data || []).forEach(t => {
+        gastos[t.categoria] = (gastos[t.categoria] || 0) + t.valor;
+    });
+
+    return gastos;
+}
+
+// Deletar orçamento
+async function deleteOrcamento(id) {
+    if (!confirm('Remover este orçamento?')) return;
+    
+    const { error } = await supabase
+        .from('orcamentos')
+        .delete()
+        .eq('id', id);
+
+    if (error) {
+        showNotification('Erro ao remover: ' + error.message, 'error');
+        return;
+    }
+
+    showNotification('Orçamento removido!');
+    loadOrcamentos();
+}
+
+function toggleRecorrencia() {
+    const val = document.getElementById('form-recorrencia').value;
+    document.getElementById('recorrencia-fields').style.display = val === 'Única' ? 'none' : 'block';
+}
+
+async function exportPDF() {
+    if (allTransactions.length === 0) {
+        showNotification('Nenhuma transação para exportar', 'warning');
+        return;
+    }
+const saldoTotal = allTransactions.reduce((sum, t) => {
+        return sum + (t.tipo === 'Receita' ? t.valor : -t.valor);
+    }, 0);
+    showNotification('📄 Gerando PDF...', 'success');
+
+    // Criar conteúdo do PDF
+    const content = `
+        <div style="padding:40px;font-family:Arial;">
+            <h1 style="color:#6C63FF;text-align:center;">Relatório Financeiro</h1>
+            <p style="text-align:center;color:#666;">Gerado em ${new Date().toLocaleString('pt-BR')}</p>
+            <hr style="margin:20px 0;">
+            
+            <h2>Resumo</h2>
+            <table style="width:100%;border-collapse:collapse;margin:20px 0;">
+                <tr>
+                    <th style="background:#6C63FF;color:white;padding:10px;text-align:left;">Métrica</th>
+                    <th style="background:#6C63FF;color:white;padding:10px;text-align:right;">Valor</th>
+                </tr>
+                <tr>
+                    <td style="padding:10px;border-bottom:1px solid #eee;">Total de Transações</td>
+                    <td style="padding:10px;text-align:right;border-bottom:1px solid #eee;">${allTransactions.length}</td>
+                </tr>
+                <tr>
+                    <td style="padding:10px;border-bottom:1px solid #eee;">Total Receitas</td>
+                    <td style="padding:10px;text-align:right;border-bottom:1px solid #eee;color:#00D4A0;">
+                        R$ ${allTransactions.filter(t => t.tipo === 'Receita').reduce((s,t) => s + t.valor, 0).toFixed(2)}
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding:10px;border-bottom:1px solid #eee;">Total Despesas</td>
+                    <td style="padding:10px;text-align:right;border-bottom:1px solid #eee;color:#FF6B6B;">
+                        R$ ${allTransactions.filter(t => t.tipo === 'Despesa').reduce((s,t) => s + t.valor, 0).toFixed(2)}
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding:10px;font-weight:bold;">Saldo Total</td>
+                    <td style="padding:10px;text-align:right;font-weight:bold;color:${saldoTotal >= 0 ? '#00D4A0' : '#FF6B6B'};">
+                        R$ ${saldoTotal.toFixed(2)}
+                    </td>
+                </tr>
+            </table>
+
+            <h2>Últimas Transações</h2>
+            <table style="width:100%;border-collapse:collapse;margin:20px 0;">
+                <thead>
+                    <tr style="background:#6C63FF;color:white;">
+                        <th style="padding:10px;text-align:left;">Data</th>
+                        <th style="padding:10px;text-align:left;">Descrição</th>
+                        <th style="padding:10px;text-align:left;">Categoria</th>
+                        <th style="padding:10px;text-align:right;">Valor</th>
+                        <th style="padding:10px;text-align:left;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${allTransactions.slice(0, 20).map(t => `
+                        <tr>
+                            <td style="padding:8px;border-bottom:1px solid #eee;">${formatDate(t.data)}</td>
+                            <td style="padding:8px;border-bottom:1px solid #eee;">${t.descricao}</td>
+                            <td style="padding:8px;border-bottom:1px solid #eee;">${t.categoria}</td>
+                            <td style="padding:8px;text-align:right;border-bottom:1px solid #eee;color:${t.tipo === 'Receita' ? '#00D4A0' : '#FF6B6B'};">
+                                ${t.tipo === 'Receita' ? '+' : '-'} R$ ${t.valor.toFixed(2)}
+                            </td>
+                            <td style="padding:8px;border-bottom:1px solid #eee;">${t.status}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+            ${allTransactions.length > 20 ? `<p style="color:#666;">* Mostrando as 20 últimas transações</p>` : ''}
+            
+            <hr style="margin:20px 0;">
+            <p style="text-align:center;color:#999;font-size:12px;">
+                Gerado automaticamente por Finanças Pro
+            </p>
+        </div>
+    `;
+
+    // Gerar PDF
+    const element = document.createElement('div');
+    element.innerHTML = content;
+    document.body.appendChild(element);
+
+    const opt = {
+        margin: 10,
+        filename: `relatorio_${new Date().toISOString().split('T')[0]}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+
+    html2pdf().set(opt).from(element).save().then(() => {
+        element.remove();
+        showNotification('✅ PDF gerado com sucesso!');
+    });
+}
+
+async function loadCategoriasCustomizadas(tipo) {
+    if (!currentUser) return [];
+    
+    const { data } = await supabase
+        .from('categorias')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .eq('tipo', tipo);
+    
+    return data || [];
+}
+
+async function getCategorias(tipo) {
+    const padrao = tipo === 'Receita' 
+        ? ['Salário', 'Investimentos', 'Outros']
+        : ['Alimentação', 'Transporte', 'Moradia', 'Lazer', 'Saúde', 'Educação', 'Outros'];
+    
+    const custom = await loadCategoriasCustomizadas(tipo);
+    const nomes = custom.map(c => c.nome);
+    return [...nomes, ...padrao.filter(p => !nomes.includes(p))];
+}
+
+// =============================================
+// TUTORIAL INICIAL
+// =============================================
+function mostrarTutorial() {
+    // Verificar se já mostrou
+    if (localStorage.getItem('tutorial_mostrado')) return;
+    
+    const steps = [
+        {
+            titulo: '👋 Bem-vindo ao Finanças Pro!',
+            descricao: 'Vamos te ajudar a organizar suas finanças de forma simples e eficiente.',
+            posicao: 'center'
+        },
+        {
+            titulo: '📊 Dashboard',
+            descricao: 'Aqui você vê o resumo das suas finanças com gráficos e indicadores.',
+            posicao: 'center'
+        },
+        {
+            titulo: '➕ Adicionar Transação',
+            descricao: 'Clique neste botão para adicionar uma nova receita ou despesa.',
+            posicao: 'right'
+        },
+        {
+            titulo: '📋 Transações',
+            descricao: 'Visualize, filtre e gerencie todas as suas transações.',
+            posicao: 'center'
+        },
+        {
+            titulo: '🎯 Metas e Orçamentos',
+            descricao: 'Defina metas financeiras e controle seus gastos por categoria.',
+            posicao: 'center'
+        },
+        {
+            titulo: '✅ Pronto!',
+            descricao: 'Comece agora a cuidar das suas finanças. Você vai gostar!',
+            posicao: 'center'
+        }
+    ];
+
+    let step = 0;
+
+    function showStep() {
+        const s = steps[step];
+        const html = `
+            <div style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:9999;display:flex;justify-content:center;align-items:center;animation:fadeIn 0.3s;">
+                <div style="background:var(--card-bg);border-radius:16px;padding:40px;max-width:500px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.5);">
+                    <div style="font-size:48px;margin-bottom:20px;">${s.titulo.split(' ')[0]}</div>
+                    <h2 style="margin-bottom:15px;">${s.titulo}</h2>
+                    <p style="color:var(--text-light);line-height:1.6;margin-bottom:25px;">${s.descricao}</p>
+                    <div style="display:flex;gap:10px;justify-content:center;">
+                        ${step > 0 ? `<button onclick="fecharTutorial()" style="padding:10px 20px;border:2px solid var(--primary);background:transparent;color:var(--primary);border-radius:8px;cursor:pointer;">Pular</button>` : ''}
+                        <button onclick="proximoStep()" style="padding:10px 30px;background:var(--primary-gradient);color:white;border:none;border-radius:8px;cursor:pointer;font-weight:600;">
+                            ${step === steps.length - 1 ? 'Começar!' : 'Próximo →'}
+                        </button>
+                    </div>
+                    <div style="margin-top:20px;display:flex;gap:8px;justify-content:center;">
+                        ${steps.map((_, i) => `<div style="width:8px;height:8px;border-radius:50%;background:${i === step ? 'var(--primary)' : 'var(--text-light)'};opacity:${i === step ? 1 : 0.3};transition:all 0.3s;"></div>`).join('')}
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Remover tutorial anterior
+        const existing = document.getElementById('tutorial-overlay');
+        if (existing) existing.remove();
+        
+        const overlay = document.createElement('div');
+        overlay.id = 'tutorial-overlay';
+        overlay.innerHTML = html;
+        document.body.appendChild(overlay);
+        
+        // Adicionar keyframes
+        if (!document.getElementById('tutorial-styles')) {
+            const style = document.createElement('style');
+            style.id = 'tutorial-styles';
+            style.textContent = `
+                @keyframes fadeIn {
+                    from { opacity: 0; transform: scale(0.95); }
+                    to { opacity: 1; transform: scale(1); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+    }
+
+    window.proximoStep = function() {
+        step++;
+        if (step >= steps.length) {
+            fecharTutorial();
+            localStorage.setItem('tutorial_mostrado', 'true');
+        } else {
+            showStep();
+        }
+    };
+
+    window.fecharTutorial = function() {
+        const overlay = document.getElementById('tutorial-overlay');
+        if (overlay) overlay.remove();
+        localStorage.setItem('tutorial_mostrado', 'true');
+    };
+
+    // Mostrar após 1 segundo
+    setTimeout(showStep, 1000);
+}
+
+// =============================================
+// BACKUP E RESTAURAÇÃO
+// =============================================
+
+async function backupDados() {
+    if (!currentUser) {
+        showNotification('Faça login primeiro', 'error');
+        return;
+    }
+
+    showNotification('📦 Gerando backup...', 'success');
+
+    // Buscar todos os dados do usuário
+    const [transacoes, metas, orcamentos] = await Promise.all([
+        supabase.from('transacoes').select('*').eq('user_id', currentUser.id),
+        supabase.from('metas').select('*').eq('user_id', currentUser.id),
+        supabase.from('orcamentos').select('*').eq('user_id', currentUser.id)
+    ]);
+
+    const backup = {
+        versao: '1.0',
+        data_backup: new Date().toISOString(),
+        usuario: currentUser.email,
+        transacoes: transacoes.data || [],
+        metas: metas.data || [],
+        orcamentos: orcamentos.data || []
+    };
+
+    // Criar arquivo JSON
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `backup_financas_${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    showNotification('✅ Backup criado com sucesso!');
+}
+
+function restaurarDados() {
+    if (!currentUser) {
+        showNotification('Faça login primeiro', 'error');
+        return;
+    }
+    document.getElementById('restoreFile').click();
+}
+
+async function restoreBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    try {
+        const text = await file.text();
+        const backup = JSON.parse(text);
+
+        // Validar backup
+        if (!backup.versao || !backup.transacoes) {
+            showNotification('Arquivo de backup inválido', 'error');
+            return;
+        }
+
+        if (!confirm(`Restaurar ${backup.transacoes.length} transações, ${backup.metas.length} metas e ${backup.orcamentos.length} orçamentos?`)) {
+            return;
+        }
+
+        showNotification('🔄 Restaurando dados...', 'success');
+
+        // Restaurar transações
+        for (const t of backup.transacoes) {
+            const { error } = await supabase
+                .from('transacoes')
+                .upsert({
+                    ...t,
+                    user_id: currentUser.id,
+                    updated_at: new Date().toISOString()
+                });
+            if (error) console.error('Erro ao restaurar transação:', error);
+        }
+
+        // Restaurar metas
+        for (const m of backup.metas) {
+            const { error } = await supabase
+                .from('metas')
+                .upsert({
+                    ...m,
+                    user_id: currentUser.id,
+                    updated_at: new Date().toISOString()
+                });
+            if (error) console.error('Erro ao restaurar meta:', error);
+        }
+
+        // Restaurar orçamentos
+        for (const o of backup.orcamentos) {
+            const { error } = await supabase
+                .from('orcamentos')
+                .upsert({
+                    ...o,
+                    user_id: currentUser.id,
+                    updated_at: new Date().toISOString()
+                });
+            if (error) console.error('Erro ao restaurar orçamento:', error);
+        }
+
+        showNotification('✅ Dados restaurados com sucesso!');
+        location.reload();
+
+    } catch (error) {
+        showNotification('Erro ao restaurar: ' + error.message, 'error');
+    }
+
+    // Limpar input
+    event.target.value = '';
+}
+
+// Chamar o tutorial após o login
+// Adicione no final do checkAuth ou login:
+// mostrarTutorial();
+
+// Adicionar no loadCharts() ou criar função separada
+function loadFluxoCaixa(transactions) {
+    if (charts.fluxo) charts.fluxo.destroy();
+
+    const agora = new Date();
+    const dias = [];
+    const saldos = [];
+    let saldoAcumulado = 0;
+
+    // Últimos 30 dias
+    for (let i = 29; i >= 0; i--) {
+        const d = new Date(agora);
+        d.setDate(d.getDate() - i);
+        const dataStr = d.toISOString().split('T')[0];
+        dias.push(d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }));
+
+        // Calcular saldo do dia
+        const transacoesDia = transactions.filter(t => t.data === dataStr);
+        const saldoDia = transacoesDia.reduce((sum, t) => {
+            return sum + (t.tipo === 'Receita' ? t.valor : -t.valor);
+        }, 0);
+        
+        saldoAcumulado += saldoDia;
+        saldos.push(saldoAcumulado);
+    }
+
+    const ctx = document.getElementById('chartFluxo').getContext('2d');
+    charts.fluxo = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: dias,
+            datasets: [{
+                label: 'Saldo Acumulado',
+                data: saldos,
+                borderColor: '#6C63FF',
+                backgroundColor: 'rgba(108, 99, 255, 0.1)',
+                fill: true,
+                tension: 0.4,
+                pointRadius: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: value => 'R$ ' + value.toFixed(0)
+                    }
+                }
+            }
+        }
+    });
+}
+
+// Chamar no loadDashboard() após loadCharts()
+// loadFluxoCaixa(transactions);
+
+// =============================================
+// PREVISÃO INTELIGENTE
+// =============================================
+
+function calcularPrevisao(transactions) {
+    if (transactions.length < 10) {
+        return { mensagem: 'Precisa de mais dados (mínimo 10 transações)', confianca: 0 };
+    }
+
+    // Calcular média de gastos dos últimos 3 meses
+    const agora = new Date();
+    const tresMeses = [];
+    
+    for (let i = 0; i < 3; i++) {
+        const mes = new Date(agora.getFullYear(), agora.getMonth() - i, 1);
+        const start = `${mes.getFullYear()}-${String(mes.getMonth() + 1).padStart(2, '0')}-01`;
+        const end = `${mes.getFullYear()}-${String(mes.getMonth() + 1).padStart(2, '0')}-${new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate()}`;
+        
+        const transMes = transactions.filter(t => t.data >= start && t.data <= end);
+        const receitas = transMes.filter(t => t.tipo === 'Receita').reduce((s, t) => s + t.valor, 0);
+        const despesas = transMes.filter(t => t.tipo === 'Despesa').reduce((s, t) => s + t.valor, 0);
+        tresMeses.push({ receitas, despesas, saldo: receitas - despesas });
+    }
+
+    // Médias
+    const mediaReceitas = tresMeses.reduce((s, m) => s + m.receitas, 0) / tresMeses.length;
+    const mediaDespesas = tresMeses.reduce((s, m) => s + m.despesas, 0) / tresMeses.length;
+    const mediaSaldo = mediaReceitas - mediaDespesas;
+
+    // Saldo atual
+    const saldoAtual = transactions.reduce((sum, t) => {
+        return sum + (t.tipo === 'Receita' ? t.valor : -t.valor);
+    }, 0);
+
+    // Projeção para 3 meses
+    const projecao = [];
+    let saldoFuturo = saldoAtual;
+    for (let i = 1; i <= 3; i++) {
+        saldoFuturo += mediaSaldo;
+        projecao.push({
+            mes: i,
+            saldo: saldoFuturo,
+            receitas: mediaReceitas,
+            despesas: mediaDespesas
+        });
+    }
+
+    // Calcular confiança (baseado na consistência dos dados)
+    const variacao = tresMeses.reduce((sum, m) => {
+        return sum + Math.abs(m.saldo - mediaSaldo);
+    }, 0) / tresMeses.length;
+    const confianca = Math.max(0, Math.min(100, 100 - (variacao / mediaSaldo * 100)));
+
+    return {
+        projecao,
+        confianca: Math.round(confianca),
+        mediaReceitas,
+        mediaDespesas,
+        saldoAtual
+    };
+}
+
+// Adicionar card de previsão no dashboard
+function adicionarPrevisao(transactions) {
+    const previsao = calcularPrevisao(transactions);
+    
+    if (previsao.confianca < 30) {
+        return; // Confiança muito baixa
+    }
+
+    const html = `
+        <div class="card" style="grid-column:1/-1;background:var(--primary-gradient);color:white;border:none;">
+            <div class="card-header">
+                <span style="color:rgba(255,255,255,0.8);">🔮 Previsão para os próximos meses</span>
+                <span style="font-size:12px;opacity:0.8;">Confiança: ${previsao.confianca}%</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:10px;">
+                ${previsao.projecao.map((p, i) => `
+                    <div style="text-align:center;">
+                        <div style="font-size:12px;opacity:0.8;">Mês ${i+1}</div>
+                        <div style="font-size:24px;font-weight:700;margin:5px 0;">
+                            R$ ${p.saldo.toFixed(2)}
+                        </div>
+                        <div style="font-size:11px;opacity:0.7;">
+                            ↓ R$ ${p.despesas.toFixed(0)} | ↑ R$ ${p.receitas.toFixed(0)}
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+    `;
+
+    const cardsGrid = document.querySelector('.cards-grid');
+    cardsGrid.insertAdjacentHTML('afterend', html);
+}
+
+// =============================================
+// MÚLTIPLAS CONTAS
+// =============================================
+
+async function loadContas() {
+    if (!currentUser) return;
+    
+    const { data, error } = await supabase
+        .from('contas')
+        .select('*')
+        .eq('user_id', currentUser.id);
+
+    if (error) {
+        showNotification('Erro ao carregar contas: ' + error.message, 'error');
+        return;
+    }
+
+    const container = document.getElementById('contas-list');
+    if (!container) return;
+
+    if (!data || data.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state" style="grid-column:1/-1;">
+                <i class="fas fa-university"></i>
+                <p>Nenhuma conta cadastrada</p>
+                <button class="btn-primary" onclick="openContaModal()" style="margin-top:15px;">
+                    <i class="fas fa-plus"></i> Adicionar Conta
+                </button>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = data.map(conta => `
+        <div class="card" style="border-left:4px solid ${conta.cor};">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                    <h3 style="font-size:18px;">${conta.nome}</h3>
+                    <span style="font-size:13px;color:var(--text-light);">${conta.banco || 'Banco não informado'}</span>
+                </div>
+                <div style="font-size:24px;font-weight:700;color:${conta.cor};">
+                    R$ ${conta.saldo_inicial.toFixed(2)}
+                </div>
+            </div>
+            <button onclick="deleteConta('${conta.id}')" style="margin-top:10px;padding:4px 12px;background:var(--danger);color:white;border:none;border-radius:6px;cursor:pointer;">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+    `).join('');
+}
+
+// Funções para criar/editar/deletar contas..
+
+// =============================================
+// COMPARTILHAR RELATÓRIO
+// =============================================
+
+function compartilharRelatorio() {
+    if (allTransactions.length === 0) {
+        showNotification('Nenhuma transação para compartilhar', 'warning');
+        return;
+    }
+
+    const totalReceitas = allTransactions.filter(t => t.tipo === 'Receita').reduce((s, t) => s + t.valor, 0);
+    const totalDespesas = allTransactions.filter(t => t.tipo === 'Despesa').reduce((s, t) => s + t.valor, 0);
+    const saldo = totalReceitas - totalDespesas;
+
+    const mensagem = `
+📊 *Relatório Financeiro*
+
+📅 Período: ${new Date().toLocaleDateString('pt-BR')}
+💰 Total Receitas: R$ ${totalReceitas.toFixed(2)}
+💸 Total Despesas: R$ ${totalDespesas.toFixed(2)}
+📈 Saldo: R$ ${saldo.toFixed(2)}
+📝 Total Transações: ${allTransactions.length}
+
+Gerado por Finanças Pro 🚀
+    `.trim();
+
+    // Compartilhar via Web Share API
+    if (navigator.share) {
+        navigator.share({
+            title: 'Relatório Financeiro',
+            text: mensagem,
+            url: window.location.href
+        }).catch(() => {});
+    } else {
+        // Fallback: copiar para área de transferência
+        navigator.clipboard.writeText(mensagem).then(() => {
+            showNotification('📋 Relatório copiado para a área de transferência!');
+        }).catch(() => {
+            // Fallback final: mostrar em um alert
+            alert(mensagem);
+        });
+    }
+}
+
+// Adicionar botão no relatórios
+// <button class="btn-primary" onclick="compartilharRelatorio()" style="background:var(--primary);">
+//     <i class="fas fa-share-alt"></i> Compartilhar
+// </button>.
+
+// =============================================
+// ATALHOS DO TECLADO
+// =============================================
+
+document.addEventListener('keydown', function(e) {
+    // Ctrl + N = Nova transação
+    if (e.ctrlKey && e.key === 'n') {
+        e.preventDefault();
+        openModal();
+        showNotification('⌨️ Abrindo nova transação...');
+    }
+    
+    // Ctrl + S = Salvar (no modal)
+    if (e.ctrlKey && e.key === 's') {
+        const modal = document.getElementById('modalOverlay');
+        if (modal.classList.contains('show')) {
+            e.preventDefault();
+            document.getElementById('transaction-form').dispatchEvent(new Event('submit'));
+        }
+    }
+    
+    // Escape = Fechar modal
+    if (e.key === 'Escape') {
+        closeModal();
+        closeMetaModal();
+        closeOrcamentoModal();
+    }
+    
+    // Ctrl + F = Focar nos filtros
+    if (e.ctrlKey && e.key === 'f') {
+        e.preventDefault();
+        const filter = document.querySelector('.filters input, .filters select');
+        if (filter) filter.focus();
+    }
+    
+    // Ctrl + H = Voltar ao Dashboard
+    if (e.ctrlKey && e.key === 'h') {
+        e.preventDefault();
+        showPage('dashboard');
+        document.querySelector('.sidebar-item[data-page="dashboard"]')?.classList.add('active');
+    }
+});
+
+// =============================================
+// INDICADORES DE PERFORMANCE
+// =============================================
+
+function calcularKPIs(transactions) {
+    const now = new Date();
+    const mesAtual = now.getMonth();
+    const anoAtual = now.getFullYear();
+
+    // Transações do mês atual
+    const transMes = transactions.filter(t => {
+        const d = new Date(t.data + 'T00:00:00');
+        return d.getMonth() === mesAtual && d.getFullYear() === anoAtual;
+    });
+
+    const receitas = transMes.filter(t => t.tipo === 'Receita').reduce((s, t) => s + t.valor, 0);
+    const despesas = transMes.filter(t => t.tipo === 'Despesa').reduce((s, t) => s + t.valor, 0);
+    
+    // Calcular taxa de economia
+    const taxaEconomia = receitas > 0 ? ((receitas - despesas) / receitas * 100) : 0;
+
+    // Dias sem gastar
+    const diasComGasto = new Set(transMes.filter(t => t.tipo === 'Despesa').map(t => t.data)).size;
+    const diasNoMes = new Date(anoAtual, mesAtual + 1, 0).getDate();
+    const diasSemGasto = diasNoMes - diasComGasto;
+
+    return {
+        taxaEconomia: Math.round(taxaEconomia),
+        diasSemGasto,
+        mediaDiaria: diasComGasto > 0 ? despesas / diasComGasto : 0,
+        totalTransacoes: transMes.length
+    };
+    
+    // =============================================
+// INDICADORES DE PERFORMANCE - CORRIGIDO
+// =============================================
+
+// Adicionar ESTA FUNÇÃO dentro do loadDashboard() após carregar as transações
+// E mover o cálculo dos KPIs para DENTRO da função loadDashboard()
+
+// No final da função loadDashboard(), ANTES do fechamento da chave }, adicione:
+
+// ========== INDICADORES DE PERFORMANCE (KPIs) ==========
+const kpis = calcularKPIs(transactions);
+const kpisHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px;margin:-10px 0 20px 0;">
+        <div style="background:var(--card-bg);padding:12px 16px;border-radius:10px;text-align:center;box-shadow:var(--shadow);">
+            <div style="font-size:12px;color:var(--text-light);">💰 Taxa de Economia</div>
+            <div style="font-size:22px;font-weight:700;color:${kpis.taxaEconomia >= 20 ? 'var(--success)' : 'var(--warning)'};">
+                ${kpis.taxaEconomia}%
+            </div>
+        </div>
+        <div style="background:var(--card-bg);padding:12px 16px;border-radius:10px;text-align:center;box-shadow:var(--shadow);">
+            <div style="font-size:12px;color:var(--text-light);">📅 Dias sem gastar</div>
+            <div style="font-size:22px;font-weight:700;color:var(--primary);">
+                ${kpis.diasSemGasto}
+            </div>
+        </div>
+        <div style="background:var(--card-bg);padding:12px 16px;border-radius:10px;text-align:center;box-shadow:var(--shadow);">
+            <div style="font-size:12px;color:var(--text-light);">📊 Média diária</div>
+            <div style="font-size:22px;font-weight:700;color:${kpis.mediaDiaria < 50 ? 'var(--success)' : 'var(--warning)'};">
+                R$ ${kpis.mediaDiaria.toFixed(2)}
+            </div>
+        </div>
+    </div>
+`;
+
+const cardsGrid = document.querySelector('.cards-grid');
+cardsGrid.insertAdjacentHTML('beforebegin', kpisHTML);
+}
+
+// =============================================
+// SCANNER DE COMPROVANTES
+// =============================================
+
+// Preview do comprovante
+document.addEventListener('DOMContentLoaded', function() {
+    const inputComprovante = document.getElementById('form-comprovante');
+    if (inputComprovante) {
+        inputComprovante.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const preview = document.getElementById('preview-comprovante');
+                    if (file.type.startsWith('image/')) {
+                        preview.innerHTML = `
+                            <img src="${event.target.result}" style="max-width:100%;max-height:200px;border-radius:8px;border:2px solid var(--primary);">
+                            <p style="font-size:12px;color:var(--text-light);margin-top:5px;">${file.name}</p>
+                            <button onclick="removerComprovante()" style="margin-top:5px;padding:4px 12px;background:var(--danger);color:white;border:none;border-radius:6px;cursor:pointer;">
+                                <i class="fas fa-times"></i> Remover
+                            </button>
+                        `;
+                    } else {
+                        preview.innerHTML = `
+                            <div style="padding:20px;background:var(--bg);border-radius:8px;text-align:center;">
+                                <i class="fas fa-file-pdf" style="font-size:32px;color:var(--danger);"></i>
+                                <p style="font-size:12px;color:var(--text-light);margin-top:5px;">${file.name}</p>
+                                <button onclick="removerComprovante()" style="margin-top:5px;padding:4px 12px;background:var(--danger);color:white;border:none;border-radius:6px;cursor:pointer;">
+                                    <i class="fas fa-times"></i> Remover
+                                </button>
+                            </div>
+                        `;
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+});
+
+// =============================================
+// REGISTRAR SERVICE WORKER (MODO OFFLINE)
+// =============================================
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+        navigator.serviceWorker.register('/sw.js')
+            .then(function(registration) {
+                console.log('📱 Service Worker registrado com sucesso! Scope:', registration.scope);
+            })
+            .catch(function(error) {
+                console.log('❌ Erro ao registrar Service Worker:', error);
+            });
+    });
+}
+
+// Verificar status da conexão
+window.addEventListener('online', function() {
+    showNotification('🌐 Conexão restaurada!', 'success');
+    // Recarregar dados quando voltar online
+    if (currentUser) {
+        loadDashboard();
+        loadTransactions();
+    }
+});
+
+window.addEventListener('offline', function() {
+    showNotification('📴 Você está offline. Os dados serão sincronizados quando conectar.', 'warning');
+});
+
+function removerComprovante() {
+    document.getElementById('form-comprovante').value = '';
+    document.getElementById('preview-comprovante').innerHTML = '';
+}
+
+// Upload do comprovante para Supabase Storage
+async function uploadComprovante(file, transacaoId) {
+    if (!file || !currentUser) return null;
+    
+    // Verificar tamanho do arquivo (máx 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+        showNotification('Arquivo muito grande (máx 5MB)', 'error');
+        return null;
+    }
+
+    // Verificar tipo de arquivo
+    const tiposPermitidos = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'application/pdf'];
+    if (!tiposPermitidos.includes(file.type)) {
+        showNotification('Tipo de arquivo não permitido (use imagem ou PDF)', 'error');
+        return null;
+    }
+
+    try {
+        const fileName = `${currentUser.id}/${transacaoId}_${Date.now()}.${file.name.split('.').pop()}`;
+        
+        const { data, error } = await supabase.storage
+            .from('comprovantes')
+            .upload(fileName, file, {
+                cacheControl: '3600',
+                upsert: false
+            });
+
+        if (error) {
+            console.error('Erro no upload:', error);
+            showNotification('Erro ao enviar comprovante: ' + error.message, 'error');
+            return null;
+        }
+
+        // Pegar URL pública
+        const { data: urlData } = supabase.storage
+            .from('comprovantes')
+            .getPublicUrl(fileName);
+
+        return urlData.publicUrl;
+    } catch (error) {
+        console.error('Erro:', error);
+        showNotification('Erro ao enviar comprovante', 'error');
+        return null;
+    }
+}
+
+// Função para visualizar comprovante na lista de transações
+function verComprovante(url) {
+    if (!url) return;
+    window.open(url, '_blank');
+}
+
+// =============================================
+// DETECTAR INSTALAÇÃO DO PWA
+// =============================================
+
+let deferredPrompt;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+    // Prevenir que o Chrome mostre o prompt automaticamente
+    e.preventDefault();
+    deferredPrompt = e;
+    
+    // Mostrar botão de instalação
+    showInstallButton();
+});
+
+function showInstallButton() {
+    const existing = document.getElementById('install-btn');
+    if (existing) return;
+    
+    const btn = document.createElement('button');
+    btn.id = 'install-btn';
+    btn.innerHTML = '<i class="fas fa-download"></i> Instalar App';
+    btn.style.cssText = `
+        position: fixed;
+        bottom: 80px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--primary-gradient);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 50px;
+        font-weight: 600;
+        cursor: pointer;
+        z-index: 999;
+        box-shadow: 0 4px 20px rgba(108, 99, 255, 0.3);
+        animation: fadeIn 0.3s ease;
+    `;
+    btn.onclick = function() {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((choiceResult) => {
+                if (choiceResult.outcome === 'accepted') {
+                    console.log('✅ Usuário instalou o app');
+                    showNotification('📱 App instalado com sucesso!');
+                }
+                deferredPrompt = null;
+                document.getElementById('install-btn')?.remove();
+            });
+        }
+    };
+    document.body.appendChild(btn);
+}
+
+// Verificar se já está instalado como PWA
+window.addEventListener('appinstalled', () => {
+    console.log('📱 App instalado como PWA');
+    document.getElementById('install-btn')?.remove();
+    showNotification('📱 App instalado com sucesso!', 'success');
+});
+
+// Verificar se está rodando no celular
+function isMobile() {
+    return /Android|iPhone|iPad|iPod|BlackBerry|Opera Mini|IEMobile|WPDesktop/i.test(navigator.userAgent);
+}
+
+// Se estiver no celular, sugerir instalação
+if (isMobile()) {
+    setTimeout(() => {
+        if (!window.matchMedia('(display-mode: standalone)').matches) {
+            // Não está instalado ainda
+            console.log('📱 Sugerir instalação do PWA');
+        }
+    }, 10000);
+}
+
+    </script>
+</body>
+</html>
